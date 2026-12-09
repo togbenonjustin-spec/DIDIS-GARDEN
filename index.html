@@ -135,6 +135,23 @@ body.static #ff,body.static .fx,body.static .pg{display:none}#ff{position:fixed;
 @keyframes fxnight{0%,6%{color:var(--c0);opacity:1;text-shadow:none}26%{color:#4f6153;opacity:.4;text-shadow:none}38%{color:var(--c1);opacity:1;text-shadow:0 0 .35em rgba(198,154,82,.9),0 0 .9em rgba(198,154,82,.45)}47%{opacity:.82}52%{opacity:1}84%{color:var(--c1);opacity:1;text-shadow:0 0 .35em rgba(198,154,82,.9),0 0 .9em rgba(198,154,82,.45)}100%{color:var(--c0);opacity:1;text-shadow:none}}
 .cur{display:inline-block;width:.07em;height:.85em;background:var(--gold);margin-left:.1em;vertical-align:-.04em;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
 .tc .big{background:linear-gradient(100deg,transparent 40%,rgba(198,154,82,.95) 50%,transparent 60%) 220% 0/260% 100% no-repeat;-webkit-background-clip:text;background-clip:text;animation:sweep 5.5s ease-in-out infinite}@keyframes sweep{0%{background-position:220% 0}60%,100%{background-position:-120% 0}}
+
+/* Confort tactile et petits écrans Android */
+body.m header { z-index: 100; }
+@media (max-width: 600px) {
+  .wrap { width: min(100% - 32px, 1180px); }
+  .jr { height: 560svh; }
+  input, select, textarea { font-size: 16px; }
+  #menu-m { overflow-y: auto; overscroll-behavior: contain; justify-content: safe center; padding: max(78px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom)); }
+  #menu-m a.l { font-size: clamp(1.4rem, 5vh, 2.1rem); min-height: 44px; }
+  .tabs button { min-height: 44px; }
+  .res pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+@media (max-width: 360px) { .logo { font-size: .9rem; letter-spacing: .25em; } }
+@media (max-height: 560px) and (max-width: 1099px) {
+  #menu-m { justify-content: flex-start; }
+  #menu-m a.l { font-size: 1.3rem; min-height: 44px; padding: 6px 0; }
+}
 </style>
 </head>
 <body>
@@ -291,7 +308,7 @@ const introF=addFronds($("#if"),[{x:"-6%",y:"-4%",r:30,L:560,lf:210,seed:47,b:2}
  const html=document.documentElement,intro=$("#intro");let done=false;
  function finish(){if(done)return;done=true;intro.classList.add("out");html.classList.remove("ilock");html.classList.add("ready");const h1=$("#h1");h1&&h1.classList.add("on");setTimeout(()=>intro.remove(),1500)}
  if(rm){intro.remove();html.classList.add("ready");return}
- html.classList.add("ilock");$("#skip").onclick=finish;intro.addEventListener("click",finish);setTimeout(finish,3600);
+ html.classList.add("ilock");$("#skip").onclick=finish;intro.addEventListener("click",finish);setTimeout(finish,matchMedia("(max-width: 600px)").matches?2000:3600);
  const c=$("#ic"),x=c.getContext("2d");let W=0,H=0;const N=lite?22:38,ps=Array.from({length:N},(_,i)=>({x:Math.random(),y:Math.random(),r:.6+Math.random()*1.8,s:.5+Math.random(),p:Math.random()*6.28}));
  const rs=()=>{W=c.width=innerWidth;H=c.height=innerHeight};rs();addEventListener("resize",rs);
  (function fr(t){if(done)return;x.clearRect(0,0,W,H);ps.forEach(p=>{const a=.35+.65*Math.abs(Math.sin(t/900*p.s+p.p));p.x+=Math.sin(t/2600+p.p)*.0004;p.y-=.00012*p.s;if(p.y<-.05)p.y=1.05;const X=p.x*W,Y=p.y*H,g=x.createRadialGradient(X,Y,0,X,Y,p.r*9);g.addColorStop(0,`rgba(255,214,130,${a})`);g.addColorStop(1,"rgba(255,214,130,0)");x.fillStyle=g;x.beginPath();x.arc(X,Y,p.r*9,0,6.3);x.fill()});requestAnimationFrame(fr)})(0)})();
@@ -383,7 +400,7 @@ $$("[data-wa]").forEach(b=>b.onclick=()=>window.open(CFG.whatsapp+"?text="+encod
 const vw=$("#vw"),vi=$("img",vw),vl=$$(".it img"),vc=$(".cp",vw);let ci=0,lastF=null;
 const showV=i=>{ci=(i+vl.length)%vl.length;vi.src=vl[ci].src;vi.alt=vl[ci].alt;vc.textContent=vl[ci].alt};
 function openV(i){lastF=document.activeElement;showV(i);vw.hidden=false;document.body.style.overflow="hidden";$(".x",vw).focus()}function closeV(){vw.hidden=true;document.body.style.overflow="";lastF&&lastF.focus&&lastF.focus()}
-vl.forEach((im,i)=>{const f=im.closest(".it");f.addEventListener("click",()=>{if(+f.style.opacity>.4)openV(i)});f.addEventListener("keydown",e=>{if(e.key==="Enter"&&+f.style.opacity>.4)openV(i)})});
+vl.forEach((im,i)=>{const f=im.closest(".it");f.addEventListener("click",()=>{if(parseFloat(getComputedStyle(f).opacity)>.4)openV(i)});f.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&parseFloat(getComputedStyle(f).opacity)>.4){e.preventDefault();openV(i)}})});
 $(".x",vw).onclick=closeV;$(".pv",vw).onclick=()=>showV(ci-1);$(".nx",vw).onclick=()=>showV(ci+1);let sx=0;vw.addEventListener("touchstart",e=>sx=e.touches[0].clientX,{passive:true});vw.addEventListener("touchend",e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>60)showV(ci+(d<0?1:-1))});
 addEventListener("keydown",e=>{if(vw.hidden)return;if(e.key==="ArrowLeft")showV(ci-1);if(e.key==="ArrowRight")showV(ci+1)});
 </script>
